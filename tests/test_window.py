@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QApplication
 
 from voice_cloning.ui.window import Window
 from voice_cloning.hardware import Machine
+from voice_cloning.prepare import mark_ready
 
 GPU = Machine(ram_gb=64, accelerator="cuda", vram_gb=6, gpu="teste")
 
@@ -90,6 +91,7 @@ def test_new_voice_opens_the_sample_panel_and_a_sample_closes_it(qt, window, tmp
 
 
 def test_starts_on_the_home_screen_and_a_start_card_opens_create(qt, tmp_path):
+    mark_ready(tmp_path, "chatterbox")  # quem já usa o app não passa pelas boas-vindas
     window = Window(get_engine=None, output_dir=tmp_path, machine=GPU,
                     recorders={"mic": FakeRecorder(), "system": FakeRecorder()})
     assert window.pages.currentWidget() is window.home

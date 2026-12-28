@@ -57,6 +57,18 @@ Sem perguntas (nunca usa `sudo`), ou já com as pastas escolhidas:
 
 ## Usar
 
+Na primeira abertura, o app mostra kits de modelos para baixar de uma vez, já com o tamanho de cada download:
+
+| Kit | O que baixa (só o que o seu computador roda) |
+|---|---|
+| Recomendado | Chatterbox com GPU; MOSS-TTS-Nano sem GPU |
+| Leve | MOSS-TTS-Nano |
+| Completo | Chatterbox, Qwen3-TTS e MOSS-TTS-Nano |
+
+Dá para escolher um a um na tela **Modelos** (botão **Baixar**) ou **Pular por agora**: cada modelo também é baixado
+sozinho no primeiro uso. **Ver kits**, na tela **Modelos**, mostra essa tela de novo. Durante o download a geração
+de fala fica parada, e dá para cancelar. Kits com os mesmos modelos aparecem uma vez só.
+
 1. **Escolha a voz.** Na tela **Início**, escolha de onde vem a amostra:
    - **Usar um arquivo** (wav, mp3 ou flac);
    - **Gravar minha voz** pelo microfone e clicar em **Parar**;
