@@ -2,13 +2,17 @@
 # requires-python = "==3.11.*"
 # dependencies = ["chatterbox-tts", "torch==2.6.0", "torchaudio==2.6.0", "soundfile"]
 #
+# [tool.uv]
+# # o Chatterbox pede o Perth por git; o zip dispensa ter o git instalado
+# override-dependencies = ["resemble-perth @ https://github.com/resemble-ai/Perth/archive/ff1c8ac55a976971245cdd53c18d6131ca00d993.zip"]
+#
 # [[tool.uv.index]]
 # name = "cuda"
 # url = "https://download.pytorch.org/whl/cu124"
 # explicit = true
 #
 # [tool.uv.sources]
-# chatterbox-tts = { git = "https://github.com/resemble-ai/chatterbox", rev = "cc812d31d4a9b05452a1b906b086f5417a4cbd4a" }
+# chatterbox-tts = { url = "https://github.com/resemble-ai/chatterbox/archive/cc812d31d4a9b05452a1b906b086f5417a4cbd4a.zip" }
 # torch = [{ index = "cuda", marker = "sys_platform == 'win32'" }]
 # torchaudio = [{ index = "cuda", marker = "sys_platform == 'win32'" }]
 # ///

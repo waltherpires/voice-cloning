@@ -1,4 +1,6 @@
+import re
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -105,3 +107,56 @@ def test_shortcut_uses_the_icon_when_the_program_has_one(tmp_path):
     icon.parent.mkdir(parents=True)
     icon.write_text("<svg/>")
     assert f"Icon={icon}\n" in instalar.create_shortcut("linux", env, tmp_path, program).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("script", sorted(Path(__file__).parents[1].glob("src/voice_cloning/motores/motor_*.py")),
+                         ids=lambda p: p.stem)
+def test_model_packages_do_not_need_git(script):
+    block = re.search(r"^# /// script\n(.*?)^# ///$", script.read_text(encoding="utf-8"), re.M | re.S).group(1)
+    header = tomllib.loads(re.sub(r"^# ?", "", block, flags=re.M))
+    sources = header.get("tool", {}).get("uv", {}).get("sources", {}).values()
+    assert not any("git" in source for source in sources if isinstance(source, dict))
+    assert not any("git+" in dependency for dependency in header["dependencies"])
+
+
+def test_chatterbox_replaces_its_own_git_dependency():
+    script = Path(__file__).parents[1] / "src/voice_cloning/motores/motor_chatterbox.py"
+    assert '"resemble-perth @ https://github.com/' in script.read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def apt(monkeypatch):
+    """Linux com apt e sem as duas bibliotecas; devolve os comandos que o instalador rodou."""
+    commands = []
+    monkeypatch.setattr(instalar.ctypes.util, "find_library", lambda name: None)
+    monkeypatch.setattr(instalar.shutil, "which", lambda name: f"/usr/bin/{name}")
+    monkeypatch.setattr(instalar.subprocess, "run", lambda command, **_: commands.append(command))
+    return commands
+
+
+def test_installs_the_missing_libraries_only_after_a_yes(apt, monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda _: "s")
+    instalar.offer_libraries("linux", assume_yes=False)
+    assert apt == [["sudo", "apt-get", "install", "-y", "libxcb-cursor0", "libpulse0"]]
+
+
+@pytest.mark.parametrize("answer", ["", "n"])
+def test_does_not_call_sudo_without_a_yes(apt, monkeypatch, answer):
+    monkeypatch.setattr("builtins.input", lambda _: answer)
+    instalar.offer_libraries("linux", assume_yes=False)
+    assert apt == []
+
+
+def test_does_not_call_sudo_when_not_asking(apt, monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda _: pytest.fail("não devia perguntar"))
+    instalar.offer_libraries("linux", assume_yes=True)
+    instalar.offer_libraries("darwin", assume_yes=False)
+    assert apt == []
+
+
+def test_without_apt_it_only_warns(apt, monkeypatch):
+    monkeypatch.setattr(instalar.shutil, "which", lambda name: None)
+    monkeypatch.setattr("builtins.input", lambda _: pytest.fail("não devia perguntar"))
+    instalar.offer_libraries("linux", assume_yes=False)
+    warnings = instalar.missing_requirements("linux")
+    assert any("libxcb-cursor0" in w for w in warnings) and not any("git" in w for w in warnings)

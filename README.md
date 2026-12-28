@@ -19,15 +19,14 @@ Use só a sua voz ou a de quem autorizou.
 | Item | Para quê | O instalador instala? |
 |---|---|---|
 | [uv](https://docs.astral.sh/uv/) | instala o Python e os pacotes | sim, depois de perguntar |
-| [git](https://git-scm.com/downloads) | baixar os modelos Chatterbox e MOSS-TTS-Nano | não |
 | GPU NVIDIA com o driver | gerar rápido | não (opcional; sem ela roda no processador, se houver RAM) |
-| `libxcb-cursor0`, `libpulse0` (só Linux) | abrir a janela e capturar o som do computador | não |
+| `libxcb-cursor0`, `libpulse0` (só Linux) | abrir a janela e capturar o som do computador | com apt, depois de perguntar |
 | Espaço em disco | cada modelo ocupa alguns GB; todos, dezenas | |
 | Internet | instalar e baixar cada modelo na primeira vez | |
 
-No Linux (Ubuntu/Debian):
+No Linux (Ubuntu/Debian), se quiser instalar antes (o `curl` baixa o uv):
 
-    sudo apt install git curl libxcb-cursor0 libpulse0
+    sudo apt install curl libxcb-cursor0 libpulse0
 
 No macOS só há suporte a chip M (14.2 ou mais novo).
 
@@ -47,10 +46,11 @@ No macOS só há suporte a chip M (14.2 ou mais novo).
    1. **Pasta do programa.** Precisa ser uma pasta nova ou vazia.
    2. **Pasta das vozes e dos áudios.** Fica fora da pasta do programa.
    3. **Pasta dos modelos.** São dezenas de GB: escolha outro disco se o principal estiver cheio.
-5. Leia os avisos do final: eles dizem o que ainda falta no seu sistema.
-6. Abra **Vokri** pelo menu de aplicativos (Linux), menu Iniciar (Windows) ou pasta `Applications` do seu usuário (macOS).
+5. No Linux, se faltar alguma biblioteca, o instalador pergunta se pode rodar o `sudo apt-get` (pede senha; Enter diz não).
+6. Leia os avisos do final: eles dizem o que ainda falta no seu sistema.
+7. Abra **Vokri** pelo menu de aplicativos (Linux), menu Iniciar (Windows) ou pasta `Applications` do seu usuário (macOS).
 
-Sem perguntas, ou já com as pastas escolhidas:
+Sem perguntas (nunca usa `sudo`), ou já com as pastas escolhidas:
 
     sh instalar.sh --sim
     sh instalar.sh --programa ~/apps/vokri --dados ~/Documentos/vozes --modelos /mnt/disco/modelos
