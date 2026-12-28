@@ -10,6 +10,7 @@ Use só a sua voz ou a de quem autorizou.
 - [Onde ficam os arquivos](#onde-ficam-os-arquivos)
 - [Atualizar e desinstalar](#atualizar-e-desinstalar)
 - [Modelos](#modelos)
+- [Documentação](#documentação)
 - [Problemas comuns](#problemas-comuns)
 
 > Testado só no **Linux**. Windows e macOS têm instalador, mas ainda não foram testados.
@@ -74,7 +75,8 @@ de fala fica parada, e dá para cancelar. Kits com os mesmos modelos aparecem um
    - **Gravar minha voz** pelo microfone e clicar em **Parar**;
    - **Capturar do computador**: dê play no áudio e clique em **Parar**.
 
-   Use cerca de 10 segundos, uma pessoa só, sem ruído.
+   Use cerca de 10 segundos, uma pessoa só, sem ruído. Mais gravações não melhoram o resultado: cada fala usa
+   uma única amostra ([por quê](docs/modelos.md#mais-vozes-e-mais-gravações-melhoram-o-resultado)).
 2. Na tela **Criar**, escreva o **Texto** (até 500 caracteres).
 3. Escolha o idioma (**Português** ou **Inglês**) e o modelo.
 4. Clique em **Gerar fala**. Na primeira vez de cada modelo há um download de alguns GB, que demora.
@@ -140,6 +142,12 @@ Na tela **Modelos**, **Ordenar por** muda a ordem dos cartões:
 O app desativa os que a máquina não roda. O ffmpeg, usado para salvar em outros formatos, vem junto
 (pacote `imageio-ffmpeg`); o executável dele é licenciado sob GPL.
 
+## Documentação
+
+- [Os modelos e como a clonagem funciona](docs/modelos.md): o que cada modelo faz com a amostra, origem, versão,
+  licença e tamanho.
+- [Como o projeto funciona](docs/arquitetura.md): o caminho de uma geração e onde está cada coisa no código.
+
 ## Problemas comuns
 
 - **A geração falha:** a mensagem indica o log do modelo, em `logs/` na pasta das vozes.
@@ -153,4 +161,4 @@ O app desativa os que a máquina não roda. O ffmpeg, usado para salvar em outro
     uv run app
     uv run pytest
 
-Para incluir um modelo: um script em `src/voice_cloning/motores/` com uma função `load` e uma linha em `models.py`.
+Para incluir um modelo, veja [Como o projeto funciona](docs/arquitetura.md#incluir-um-modelo).
