@@ -2,6 +2,7 @@
 import json
 import os
 import shutil
+import signal
 import subprocess
 import tempfile
 from pathlib import Path
@@ -18,6 +19,7 @@ class WorkerEngine:
         if device == "cpu":
             self.env |= {"VC_DEVICE": "cpu", "CUDA_VISIBLE_DEVICES": ""}
         self._process = None
+        self._killed = False
 
     def synthesize(self, text: str, language: str, reference: Path):
         if self._process is None or self._process.poll() is not None:
@@ -26,7 +28,10 @@ class WorkerEngine:
                 self._process = subprocess.Popen(
                     self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log,
                     text=True, encoding="utf-8", env={**os.environ, **self.env},
-                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                    start_new_session=True)  # grupo próprio, para o kill alcançar o que o uv abrir
+        if self._killed:  # o cancelamento chegou antes de o processo existir
+            self.kill()
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder) / "fala.wav"
             request = {"text": text, "language": language, "reference": str(Path(reference).resolve()),
@@ -55,7 +60,28 @@ class WorkerEngine:
             process.stdin.close()  # o motor sai do laço sozinho
             process.wait(timeout=15)
         except (OSError, subprocess.TimeoutExpired):
-            process.kill()
+            kill_tree(process)
+
+    def kill(self) -> None:
+        """Para na hora, inclusive no meio de um download. Pode vir de outra linha; o motor não volta a ser usado."""
+        self._killed = True
+        process = self._process
+        if process is not None:
+            kill_tree(process)
+
+
+def kill_tree(process: subprocess.Popen) -> None:
+    """O `uv run` é só o pai: quem baixa e gera é o filho dele."""
+    if process.poll() is not None:
+        return
+    if os.name == "posix":
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    else:
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
 def command_for(script: str) -> list[str]:
