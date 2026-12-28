@@ -3,6 +3,8 @@ from dataclasses import dataclass
 
 from .hardware import Machine
 
+# de onde vem a semelhança de voz em português usada para ordenar por qualidade (lida em 27/12/2026)
+QUALITY_SOURCE = "https://terryl.in/pt/blog/open-source-tts-voice-cloning"
 # memória que o sistema e os outros programas usam num Mac, onde a GPU divide a RAM
 MAC_RESERVED_GB = 8
 
@@ -18,14 +20,16 @@ class Model:
     cpu_note: str = "no processador, lento"
     commercial: bool = True
     tested: bool = False  # já gerou fala de verdade neste projeto
+    similarity_pt: float | None = None  # 0 a 1, ver QUALITY_SOURCE; None = sem medição
 
 
 MODELS = [
-    Model("chatterbox", "Chatterbox V3", "motor_chatterbox.py", "MIT", 4, 12, tested=True),
-    Model("qwen", "Qwen3-TTS 0.6B", "motor_qwen.py", "Apache-2.0", 4, 12, tested=True),
-    Model("omnivoice", "OmniVoice", "motor_omnivoice.py", "CC-BY-NC", 5, 12, commercial=False, tested=True),
+    Model("chatterbox", "Chatterbox V3", "motor_chatterbox.py", "MIT", 4, 12, tested=True, similarity_pt=0.730),
+    Model("qwen", "Qwen3-TTS 0.6B", "motor_qwen.py", "Apache-2.0", 4, 12, tested=True, similarity_pt=0.774),
+    Model("omnivoice", "OmniVoice", "motor_omnivoice.py", "CC-BY-NC", 5, 12, commercial=False, tested=True,
+          similarity_pt=0.713),
     Model("moss-nano", "MOSS-TTS-Nano", "motor_moss_nano.py", "Apache-2.0", 2, 6, cpu_note="no processador", tested=True),
-    Model("voxcpm2", "VoxCPM2", "motor_voxcpm.py", "Apache-2.0", 8, 24),
+    Model("voxcpm2", "VoxCPM2", "motor_voxcpm.py", "Apache-2.0", 8, 24, similarity_pt=0.705),
     Model("moss-v15", "MOSS-TTS v1.5", None, "Apache-2.0", 8, 32),
 ]
 

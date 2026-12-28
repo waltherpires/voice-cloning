@@ -244,3 +244,26 @@ def test_deleting_the_last_voice_of_a_page_goes_back_one_page(qt, window, tmp_pa
 
 def test_window_shows_the_app_name(window):
     assert window.windowTitle() == "Vokri"
+
+
+def shown_order(window):
+    grid = window.models_page.grid
+    cards = {button.parentWidget(): name for name, button in window.models_page.use_buttons.items()}
+    return [cards[grid.itemAtPosition(i // 2, i % 2).widget()] for i in range(grid.count())]
+
+
+def test_sorts_the_models_by_weight_and_by_quality(qt, window):
+    order = window.models_page.order
+    catalog = ["chatterbox", "qwen", "omnivoice", "moss-nano", "voxcpm2", "moss-v15"]
+    assert shown_order(window) == catalog
+    order.setCurrentIndex(order.findData("weight"))
+    assert shown_order(window) == ["moss-nano", "chatterbox", "qwen", "omnivoice", "voxcpm2", "moss-v15"]
+    assert window.models_page.source.isHidden()
+    order.setCurrentIndex(order.findData("quality"))
+    # sem medição vai para o fim, na ordem do catálogo
+    assert shown_order(window) == ["qwen", "chatterbox", "omnivoice", "voxcpm2", "moss-nano", "moss-v15"]
+    assert not window.models_page.source.isHidden()
+    window.models_page.use_buttons["voxcpm2"].click()
+    assert window.model.currentData() == "voxcpm2"
+    order.setCurrentIndex(order.findData("catalog"))
+    assert shown_order(window) == catalog
