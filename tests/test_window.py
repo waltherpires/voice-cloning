@@ -180,3 +180,63 @@ def test_delete_asks_first(qt, window, tmp_path, monkeypatch):
     monkeypatch.setattr(window, "confirm", lambda *a: True)
     window.delete_speech(speech)
     assert not speech.path.exists() and window.home.recent == []
+
+
+def open_voices(window, tmp_path, *names):
+    sample = tmp_path / "voz.wav"
+    soundfile.write(sample, np.zeros(16000), 16000)
+    for name in names:
+        window.store.save(name, sample)
+    window.show()
+    window.go("voices")
+    return window.voices_page
+
+
+NAMES = [f"Voz {i:02}" for i in range(1, 14)]  # 13 vozes: três páginas
+
+
+def test_voices_are_shown_six_per_page(qt, window, tmp_path):
+    page = open_voices(window, tmp_path, *NAMES)
+    assert list(page.use_buttons) == NAMES[:6]
+    assert page.page_label.text() == "Página 1 de 3"
+    assert not page.previous_button.isEnabled()
+    page.next_button.click()
+    page.next_button.click()
+    assert list(page.use_buttons) == NAMES[12:]
+    assert not page.next_button.isEnabled()
+    page.previous_button.click()
+    assert list(page.use_buttons) == NAMES[6:12]
+
+
+def test_one_page_of_voices_has_no_pager(qt, window, tmp_path):
+    page = open_voices(window, tmp_path, *NAMES[:6])
+    assert page.search.isVisible() and not page.pager.isVisible()
+
+
+def test_no_voices_has_no_search_or_pager(qt, window, tmp_path):
+    page = open_voices(window, tmp_path)
+    assert not page.search.isVisible() and not page.pager.isVisible()
+
+
+def test_search_by_name_ignores_case_and_accents_and_goes_back_to_page_one(qt, window, tmp_path):
+    page = open_voices(window, tmp_path, *NAMES, "João")
+    page.next_button.click()
+    page.search.setText("  JOAO ")
+    assert list(page.use_buttons) == ["João"] and not page.pager.isVisible()
+    page.search.setText("voz")
+    assert page.page_label.text() == "Página 1 de 3"
+
+
+def test_search_without_results_says_so(qt, window, tmp_path):
+    page = open_voices(window, tmp_path, "Maria")
+    page.search.setText("zeca")
+    assert page.use_buttons == {} and not page.pager.isVisible()
+    assert page.grid.itemAt(0).widget().text() == "Nenhuma voz com “zeca” no nome."
+
+
+def test_deleting_the_last_voice_of_a_page_goes_back_one_page(qt, window, tmp_path, monkeypatch):
+    page = open_voices(window, tmp_path, *NAMES[:7])
+    page.next_button.click()
+    monkeypatch.setattr(window, "confirm", lambda *a: True)
+    window.delete_voice(window.store.all()[-1])
+    assert list(page.use_buttons) == NAMES[:6] and not page.pager.isVisible()
