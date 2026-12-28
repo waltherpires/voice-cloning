@@ -1,10 +1,16 @@
 [project]
 name = "voice-cloning"
 version = "0.1.0"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.13"
+# o app não carrega PyTorch: cada modelo tem o seu ambiente, declarado em motores/motor_*.py
 dependencies = [
-    "chatterbox-tts",
-    "soundfile>=0.14.0",
+    "numpy",
+    "psutil",
+    "pyside6-addons",
+    "soundcard",
+    "catap==0.7.0; sys_platform == 'darwin'",
+    "soundfile",
+    "imageio-ffmpeg>=0.8.2",
 ]
 
 [dependency-groups]
@@ -12,11 +18,9 @@ dev = [
     "pytest>=9.2.0",
 ]
 
-[tool.uv.sources]
-chatterbox-tts = { git = "https://github.com/resemble-ai/chatterbox", rev = "cc812d31d4a9b05452a1b906b086f5417a4cbd4a" }
-
 [project.scripts]
 falar = "voice_cloning.cli:main"
+app = "voice_cloning.ui.window:main"
 
 [build-system]
 requires = ["uv_build>=0.9,<1"]
