@@ -107,18 +107,33 @@ def create_shortcut(system: str, env: dict, home: Path, program: Path) -> Path:
     return shortcut
 
 
+def missing_libraries(system: str) -> list[tuple[str, str]]:
+    """(pacote, para que serve) do que falta no Linux."""
+    if system != "linux":
+        return []
+    return [(package, use) for library, package, use in (("xcb-cursor", "libxcb-cursor0", "abrir a janela"),
+                                                         ("pulse", "libpulse0", "capturar o som do computador"))
+            if not ctypes.util.find_library(library)]
+
+
+def offer_libraries(system: str, assume_yes: bool) -> None:
+    """Instala com o apt o que falta, só com um "s" explícito: --sim nunca chama o sudo."""
+    packages = [package for package, _ in missing_libraries(system)]
+    if not packages or assume_yes or not shutil.which("apt-get"):
+        return
+    command = ["sudo", "apt-get", "install", "-y", *packages]
+    answer = input(f"\nFaltam bibliotecas do sistema. Rodar agora \"{' '.join(command)}\"? Pede sua senha. [s/N]: ")
+    if answer.strip().lower() in ("s", "sim"):
+        subprocess.run(command)  # se falhar, o aviso do final continua valendo
+
+
 def missing_requirements(system: str) -> list[str]:
-    """Avisos do que o instalador não instala sozinho."""
+    """Avisos do que ainda falta no sistema."""
     warnings = []
-    if not shutil.which("git"):
-        warnings.append("git não encontrado: o Chatterbox e o MOSS-TTS-Nano precisam dele. https://git-scm.com/downloads")
     if system != "darwin" and not shutil.which("nvidia-smi"):
         warnings.append("GPU NVIDIA não encontrada: a geração será no processador (lenta) e alguns modelos ficam desligados")
-    if system == "linux":
-        for library, package, use in (("xcb-cursor", "libxcb-cursor0", "abrir a janela"),
-                                      ("pulse", "libpulse0", "capturar o som do computador")):
-            if not ctypes.util.find_library(library):
-                warnings.append(f"falta {package}, para {use}: sudo apt install {package}")
+    for package, use in missing_libraries(system):
+        warnings.append(f"falta {package}, para {use}: sudo apt install {package}")
     return warnings
 
 
@@ -166,6 +181,7 @@ def main() -> None:
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         sys.exit(f"\nA instalação não terminou: {error}")
 
+    offer_libraries(system, args.sim)
     print(f"\nPronto. Abra por \"Vokri\": {shortcut}")
     print("Cada modelo é baixado na primeira vez que for usado (alguns GB).")
     for warning in missing_requirements(system):

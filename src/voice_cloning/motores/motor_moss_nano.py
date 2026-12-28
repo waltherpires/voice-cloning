@@ -8,7 +8,7 @@
 # explicit = true
 #
 # [tool.uv.sources]
-# moss-tts-nano = { git = "https://github.com/OpenMOSS/MOSS-TTS-Nano", rev = "dc75ef90620157bc73cd2950614c79b4eba3ee01" }
+# moss-tts-nano = { url = "https://github.com/OpenMOSS/MOSS-TTS-Nano/archive/dc75ef90620157bc73cd2950614c79b4eba3ee01.zip" }
 # torch = [{ index = "cuda", marker = "sys_platform == 'win32'" }]
 # torchaudio = [{ index = "cuda", marker = "sys_platform == 'win32'" }]
 # ///
