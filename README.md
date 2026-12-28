@@ -1,4 +1,4 @@
-# voice-cloning (Clonar voz)
+# Vokri
 
 Clona uma voz a partir de uma gravação curta e fala um texto em português ou inglês.
 Roda no seu computador, com modelos abertos que você escolhe no app.
@@ -48,12 +48,12 @@ No macOS só há suporte a chip M (14.2 ou mais novo).
    2. **Pasta das vozes e dos áudios.** Fica fora da pasta do programa.
    3. **Pasta dos modelos.** São dezenas de GB: escolha outro disco se o principal estiver cheio.
 5. Leia os avisos do final: eles dizem o que ainda falta no seu sistema.
-6. Abra **Clonar voz** pelo menu de aplicativos (Linux), menu Iniciar (Windows) ou pasta `Applications` do seu usuário (macOS).
+6. Abra **Vokri** pelo menu de aplicativos (Linux), menu Iniciar (Windows) ou pasta `Applications` do seu usuário (macOS).
 
 Sem perguntas, ou já com as pastas escolhidas:
 
     sh instalar.sh --sim
-    sh instalar.sh --programa ~/apps/clonar-voz --dados ~/Documentos/vozes --modelos /mnt/disco/modelos
+    sh instalar.sh --programa ~/apps/vokri --dados ~/Documentos/vozes --modelos /mnt/disco/modelos
 
 ## Usar
 

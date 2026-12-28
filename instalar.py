@@ -75,7 +75,7 @@ def create_shortcut(system: str, env: dict, home: Path, program: Path) -> Path:
     icons = program / "src" / "voice_cloning" / "ui" / "marca"
     if system == "win32":
         shortcut = (Path(env.get("APPDATA") or home / "AppData" / "Roaming")
-                    / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Clonar voz.lnk")
+                    / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Vokri.lnk")
         shortcut.parent.mkdir(parents=True, exist_ok=True)
         # os caminhos vão por variável de ambiente para não precisar escapar nada no PowerShell
         script = ("$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:VC_LINK); "
@@ -89,13 +89,13 @@ def create_shortcut(system: str, env: dict, home: Path, program: Path) -> Path:
             "VC_ICON": str(icon) if icon.is_file() else ""})
         return shortcut
     if system == "darwin":
-        shortcut = home / "Applications" / "Clonar voz.command"
+        shortcut = home / "Applications" / "Vokri.command"
         quoted = " ".join("'" + str(p).replace("'", "'\\''") + "'" for p in (python, launcher))
         text = f"#!/bin/sh\nexec {quoted}\n"
     else:
         icon = icons / "voice-cloning.svg"
         shortcut = Path(env.get("XDG_DATA_HOME") or home / ".local" / "share") / "applications" / "voice-cloning.desktop"
-        text = ("[Desktop Entry]\nType=Application\nName=Clonar voz\n"
+        text = ("[Desktop Entry]\nType=Application\nName=Vokri\n"
                 "Comment=Clona uma voz e fala um texto em português ou inglês\n"
                 f"Exec={desktop_quote(python)} {desktop_quote(launcher)}\n"
                 "Terminal=false\nCategories=AudioVideo;Audio;\n")
@@ -133,7 +133,7 @@ def folder(text: str) -> Path:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Instala o Clonar voz.")
+    parser = argparse.ArgumentParser(description="Instala o Vokri.")
     parser.add_argument("--sim", action="store_true", help="aceita todos os padrões sem perguntar")
     parser.add_argument("--programa", help="pasta do programa")
     parser.add_argument("--dados", help="pasta das vozes e dos áudios")
@@ -141,7 +141,7 @@ def main() -> None:
     args = parser.parse_args()
     system, env, home = sys.platform, dict(os.environ), Path.home()
 
-    print("Instalação do Clonar voz. Aperte Enter para aceitar o que está entre colchetes.")
+    print("Instalação do Vokri. Aperte Enter para aceitar o que está entre colchetes.")
     program = folder(args.programa or ask("1/3 Onde instalar o programa?",
                                           str(default_program_dir(system, env, home)), args.sim))
     data = folder(args.dados or ask("2/3 Onde salvar as vozes e os áudios gerados?",
@@ -166,7 +166,7 @@ def main() -> None:
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         sys.exit(f"\nA instalação não terminou: {error}")
 
-    print(f"\nPronto. Abra por \"Clonar voz\": {shortcut}")
+    print(f"\nPronto. Abra por \"Vokri\": {shortcut}")
     print("Cada modelo é baixado na primeira vez que for usado (alguns GB).")
     for warning in missing_requirements(system):
         print(f"AVISO: {warning}")

@@ -240,3 +240,7 @@ def test_deleting_the_last_voice_of_a_page_goes_back_one_page(qt, window, tmp_pa
     monkeypatch.setattr(window, "confirm", lambda *a: True)
     window.delete_voice(window.store.all()[-1])
     assert list(page.use_buttons) == NAMES[:6] and not page.pager.isVisible()
+
+
+def test_window_shows_the_app_name(window):
+    assert window.windowTitle() == "Vokri"
