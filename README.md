@@ -69,7 +69,7 @@ Sem perguntas, ou já com as pastas escolhidas:
 5. **Ouça** o resultado. Para guardar uma cópia, escolha o formato (WAV, MP3, M4A, FLAC, OGG ou Opus) e clique em **Salvar como…**.
 
 Para reaproveitar uma voz, clique em **Salvar voz…** e dê um nome (foto opcional). Ela aparece em **Início** e em
-**Vozes**, onde dá para usar, editar ou excluir.
+**Vozes**, onde dá para usar, editar ou excluir. Em **Vozes** há busca por nome e 6 vozes por página.
 
 Em **Áudios gerados** (tela Início) você ouve, edita, gera de novo com outro modelo ou exclui cada fala.
 **Modelos** mostra o que o seu computador roda, e **Tema** troca entre claro e escuro.
