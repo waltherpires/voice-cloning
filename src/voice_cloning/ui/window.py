@@ -38,7 +38,7 @@ class Window(QWidget):
         self.recording = None  # o botão que está gravando
         recorders = recorders or {"mic": MicRecorder(), "system": system_recorder()}
 
-        self.setWindowTitle("Clonar voz")
+        self.setWindowTitle("Vokri")
         self.setMinimumSize(900, 600)
         self.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         machine = machine or detect()

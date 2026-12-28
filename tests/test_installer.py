@@ -88,11 +88,12 @@ def test_linux_shortcut_quotes_the_paths(tmp_path):
     shortcut = instalar.create_shortcut("linux", env, tmp_path, program)
     assert shortcut == tmp_path / "xdg/applications/voice-cloning.desktop"
     assert f'/meu programa 100%%/abrir.py"' in shortcut.read_text(encoding="utf-8")
+    assert "Name=Vokri\n" in shortcut.read_text(encoding="utf-8")
 
 
 def test_mac_shortcut_is_executable(tmp_path):
     shortcut = instalar.create_shortcut("darwin", {}, tmp_path, tmp_path / "programa")
-    assert shortcut == tmp_path / "Applications/Clonar voz.command"
+    assert shortcut == tmp_path / "Applications/Vokri.command"
     assert shortcut.stat().st_mode & 0o100
 
 
