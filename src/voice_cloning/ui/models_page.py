@@ -4,6 +4,7 @@ from PySide6.QtWidgets import QComboBox, QGridLayout, QHBoxLayout, QVBoxLayout, 
 
 from ..hardware import Machine
 from ..models import MODELS, QUALITY_SOURCE, assess
+from ..prepare import free_gb
 from .widgets import button, card, label, page
 
 # (texto, valor, chave de ordenação); empates e modelos sem medição ficam na ordem do catálogo
@@ -16,6 +17,8 @@ ORDERS = (
 
 class ModelsPage(QWidget):
     use = Signal(str)
+    download = Signal(list)
+    kits = Signal()
 
     def __init__(self, machine: Machine):
         super().__init__()
@@ -25,6 +28,8 @@ class ModelsPage(QWidget):
         outer.addWidget(area)
         layout.addWidget(label("Modelos", "title"))
         layout.addWidget(label(f"Este computador: {machine.describe()}", "muted", wrap=True))
+        self.space = label(name="muted", wrap=True)
+        layout.addWidget(self.space)
         self.order = QComboBox()
         for text, value, _ in ORDERS:
             self.order.addItem(text, value)
@@ -33,6 +38,8 @@ class ModelsPage(QWidget):
         row.addWidget(label("Ordenar por", "muted"))
         row.addWidget(self.order)
         row.addStretch()
+        self.kits_button = button("Ver kits", self.kits.emit)
+        row.addWidget(self.kits_button)
         layout.addLayout(row)
         self.source = label(
             "Qualidade = quanto a voz gerada se parece com a original, em português (de 0 a 1). "
@@ -46,7 +53,8 @@ class ModelsPage(QWidget):
         layout.addLayout(self.grid)
         layout.addStretch()
 
-        self.use_buttons, self.cards = {}, {}
+        self.use_buttons, self.cards, self.download_buttons, self.states = {}, {}, {}, {}
+        self.usable = set()
         for model in MODELS:
             ok, why = assess(model, machine)
             frame, inner = card()
@@ -61,8 +69,15 @@ class ModelsPage(QWidget):
             commercial = "uso comercial permitido" if model.commercial else "somente uso NÃO comercial"
             inner.addWidget(label(f"{model.license}: {commercial}", "badge" if model.commercial else "warning",
                                   wrap=True))
+            self.states[model.id] = label(name="muted", wrap=True)
+            inner.addWidget(self.states[model.id])
+            self.download_buttons[model.id] = fetch = button("Baixar", lambda m=model.id: self.download.emit([m]))
+            fetch.setAccessibleName(f"Baixar {model.name}")
+            if ok:
+                self.usable.add(model.id)
             row = QHBoxLayout()
             row.addWidget(label("" if model.tested else "Ainda não testado", "muted"), 1)
+            row.addWidget(fetch)
             self.use_buttons[model.id] = choose = button("Usar", lambda m=model.id: self.use.emit(m))
             choose.setEnabled(ok)
             row.addWidget(choose)
@@ -79,8 +94,19 @@ class ModelsPage(QWidget):
         for index, model in enumerate(sorted(MODELS, key=key)):
             self.grid.removeWidget(self.cards[model.id])
             self.grid.addWidget(self.cards[model.id], index // 2, index % 2)
-            QWidget.setTabOrder(previous, self.use_buttons[model.id])  # o teclado segue a ordem da tela
+            QWidget.setTabOrder(previous, self.download_buttons[model.id])  # o teclado segue a ordem da tela
+            QWidget.setTabOrder(self.download_buttons[model.id], self.use_buttons[model.id])
             previous = self.use_buttons[model.id]
+
+    def refresh(self, ready: set[str], available: bool):
+        self.space.setText(f"Disco dos modelos: {free_gb():.0f} GB livres.")
+        for model in MODELS:
+            offer = model.id in self.usable and model.id not in ready
+            self.download_buttons[model.id].setVisible(offer)
+            self.download_buttons[model.id].setEnabled(available)
+            self.states[model.id].setVisible(model.id in self.usable)
+            self.states[model.id].setText(f"Download de até {model.download_gb:g} GB" if offer
+                                          else "Pronto para usar")
 
     def mark(self, model_id: str | None):
         for name, choose in self.use_buttons.items():

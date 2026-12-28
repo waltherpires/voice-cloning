@@ -10,6 +10,7 @@ from ..core import load_engine, speak
 from ..hardware import detect
 from ..history import delete, keep_sample, recent, remember
 from ..models import MODELS, assess
+from ..prepare import Preparation, ready_models
 from ..paths import data_dir
 from ..recorder import MicRecorder, system_recorder
 from ..voices import VoiceStore
@@ -18,23 +19,32 @@ from .compose import MAX_CHARS, NO_MODEL, Compose
 from .home import HomePage
 from .jobs import Job
 from .player import ResultPlayer
+from .downloads import Download, DownloadBar
 from .models_page import ModelsPage
 from .rail import Rail
 from .theme import apply_theme
 from .voice_dialog import ask_voice
 from .voices_page import VoicesPage
+from .welcome_page import WelcomePage
 from .widgets import ActionCard, avatar, clear, label, page
 
 OUTPUT_DIR = data_dir()
+WELCOME_SKIPPED = "boas-vindas-puladas"
+
+
+def model_name_of(model_id: str) -> str:
+    return next(m.name for m in MODELS if m.id == model_id)
 
 
 class Window(QWidget):
-    def __init__(self, get_engine=load_engine, output_dir: Path = OUTPUT_DIR, recorders=None, machine=None):
+    def __init__(self, get_engine=load_engine, output_dir: Path = OUTPUT_DIR, recorders=None, machine=None,
+                 prepare_engine=None):
         super().__init__()
         self.get_engine, self.output_dir = get_engine, output_dir
         self.sample = self.result = self.worker = self.voice = None
         self.store = VoiceStore(output_dir)
-        self.busy = False
+        self.busy = self.downloading = False
+        self.download, self.prepare_engine = None, prepare_engine
         self.recording = None  # o botão que está gravando
         recorders = recorders or {"mic": MicRecorder(), "system": system_recorder()}
 
@@ -46,6 +56,7 @@ class Window(QWidget):
         usable = [(m.id, m.name) for m in MODELS if assess(m, machine)[0]]
         self.home, self.models_page, self.voices_page = HomePage(usable), ModelsPage(machine), VoicesPage()
         self.compose = Compose(machine)
+        self.welcome_page, self.download_bar = WelcomePage(machine), DownloadBar()
         self.player = ResultPlayer()
         self.progress = QProgressBar(minimum=0, maximum=0, textVisible=False, visible=False)
         self.status = label(name="status", wrap=True)
@@ -69,10 +80,12 @@ class Window(QWidget):
             footer.addWidget(widget)
         create.addLayout(footer)
         self.pages = QStackedWidget()
-        for widget in (self.home, self.create_page, self.voices_page, self.models_page):
+        for widget in (self.home, self.create_page, self.voices_page, self.models_page,
+                       self.welcome_page):
             self.pages.addWidget(widget)
         main = QVBoxLayout()
         main.addWidget(self.pages)
+        main.addWidget(self.download_bar)
         main.setContentsMargins(0, 0, 0, 0)
         layout.addLayout(main, 1)
 
@@ -106,11 +119,65 @@ class Window(QWidget):
         self.voices_page.remove.connect(self.delete_voice)
         self.compose.save_voice_button.clicked.connect(lambda: self.ask_and_save_voice())
         self.models_page.use.connect(self.use_model)
+        self.models_page.download.connect(self.start_download)
+        self.models_page.kits.connect(lambda: self.go("welcome"))
+        self.welcome_page.download.connect(self.start_download)
+        self.welcome_page.pick.connect(lambda: self.go("models"))
+        self.welcome_page.skip.connect(self.skip_welcome)
+        self.download_bar.cancel.connect(self.cancel_download)
         self.model.currentIndexChanged.connect(lambda _: self.models_page.mark(self.model.currentData()))
         self.models_page.mark(self.model.currentData())
         self.compose.change_button.setVisible(False)
         self.compose.save_voice_button.setVisible(False)
+        self._refresh()
+        self.go("welcome" if self._is_new_install() else "home")
+
+    def _is_new_install(self) -> bool:
+        return bool(self.welcome_page.kits) and not (self.output_dir / WELCOME_SKIPPED).exists() \
+            and not ready_models(self.output_dir) and not recent(self.output_dir)
+
+    def skip_welcome(self):
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+        (self.output_dir / WELCOME_SKIPPED).touch()
         self.go("home")
+
+    def start_download(self, model_ids: list[str]):
+        if self.busy or self.downloading:  # baixar fecha o modelo em uso
+            return
+        missing = [i for i in model_ids if i not in ready_models(self.output_dir)]
+        if not missing:
+            return
+        self.downloading = True
+        self.download = Download(Preparation(self.output_dir, self.prepare_engine), missing)
+        self.download.progress.connect(self.on_download_progress)
+        self.download.finished.connect(self.on_download_finished)
+        self.download_bar.say("Preparando o download…", running=True)
+        self._refresh()
+        if self.pages.currentWidget() is self.welcome_page:
+            self.go("home")
+        self.download.start()
+
+    def on_download_progress(self, number: int, total: int, model_id: str):
+        self.download_bar.say(f"Baixando {model_name_of(model_id)} ({number} de {total}). "
+                              "Pode levar vários minutos.", running=True)
+        self._refresh()  # o modelo anterior acabou de ficar pronto
+
+    def cancel_download(self):
+        self.download.preparation.cancel()
+        self.download_bar.say("Cancelando…", running=True)
+
+    def on_download_finished(self):
+        self.downloading = False
+        errors = self.download.errors
+        if self.download.preparation.cancelled:
+            self.download_bar.say("Download cancelado. O que já terminou continua pronto.", running=False)
+        elif errors:
+            self.download_bar.say("Não deu certo. " + " | ".join(
+                f"{model_name_of(i)}: {error}" if i else error for i, error in errors.items()),
+                running=False, error=True)
+        else:
+            self.download_bar.say("Pronto para usar.", running=False)
+        self._refresh()
 
     def go(self, name: str):
         if name == "home":
@@ -118,9 +185,11 @@ class Window(QWidget):
             self.home.show_voices(self.store.all())
         if name == "voices":
             self.voices_page.show_voices(self.store.all())
-        pages = {"home": self.home, "create": self.create_page, "voices": self.voices_page, "models": self.models_page}
+        pages = {"home": self.home, "create": self.create_page, "voices": self.voices_page, "models": self.models_page,
+                 "welcome": self.welcome_page}
         self.pages.setCurrentWidget(pages[name])
-        self.rail.select(name)
+        if name != "welcome":
+            self.rail.select(name)
 
     def start_from(self, source: str):
         self.go("create")
@@ -286,6 +355,9 @@ class Window(QWidget):
         self._refresh()
 
     def generate(self):
+        if self.downloading:
+            self._say("Espere o download terminar, ou cancele, para gerar a fala.", error=True)
+            return
         text = self.text.toPlainText()
         if len(text) > MAX_CHARS:
             self._say(f"O texto passou de {MAX_CHARS} caracteres.", error=True)
@@ -330,7 +402,11 @@ class Window(QWidget):
             widget.setEnabled(idle)
         for widget in (self.mic_button, self.system_button):
             widget.setEnabled(idle or widget is self.recording)
+        self.generate_button.setEnabled(idle and not self.downloading)
         self.player.set_available(idle)
+        ready, available = ready_models(self.output_dir), not (self.busy or self.downloading)
+        self.models_page.refresh(ready, available)
+        self.welcome_page.refresh(ready, available)
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -339,6 +415,9 @@ class Window(QWidget):
     def closeEvent(self, event):
         if self.worker:
             self.worker.wait()  # fechar no meio da geração derrubaria o programa
+        if self.downloading:
+            self.download.preparation.cancel()
+            self.download.wait()
         super().closeEvent(event)
 
 

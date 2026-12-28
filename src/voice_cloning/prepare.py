@@ -1,5 +1,7 @@
 """Baixa pacotes e pesos antes do primeiro uso, e sugere kits de modelos para esta máquina."""
 import json
+import os
+import shutil
 import tempfile
 import threading
 from pathlib import Path
@@ -26,6 +28,19 @@ def kits(machine: Machine) -> dict[str, list[Model]]:
     return {"recomendado": pick("chatterbox" if on_gpu else "moss-nano"),
             "leve": pick("moss-nano"),
             "completo": list(usable.values())}
+
+
+def download_gb(model_ids: list[str]) -> float:
+    """Teto: modelos com as mesmas bibliotecas dividem parte delas."""
+    return sum(m.download_gb for m in MODELS if m.id in model_ids)
+
+
+def free_gb() -> float:
+    """Espaço livre no disco onde os modelos são guardados."""
+    folder = Path(os.environ.get("HF_HOME") or Path.home())
+    while not folder.exists() and folder != folder.parent:
+        folder = folder.parent
+    return shutil.disk_usage(folder).free / 1e9
 
 
 def ready_models(data: Path) -> set[str]:
@@ -87,6 +102,10 @@ class Preparation:
         finally:
             self._engine = None
             engine.close()
+
+    @property
+    def cancelled(self) -> bool:
+        return self._cancelled.is_set()
 
     def cancel(self) -> None:
         self._cancelled.set()

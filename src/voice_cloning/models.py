@@ -20,16 +20,17 @@ class Model:
     cpu_note: str = "no processador, lento"
     commercial: bool = True
     tested: bool = False  # já gerou fala de verdade neste projeto
+    download_gb: float = 0  # pacotes e pesos, medidos no Linux
     similarity_pt: float | None = None  # 0 a 1, ver QUALITY_SOURCE; None = sem medição
 
 
 MODELS = [
-    Model("chatterbox", "Chatterbox V3", "motor_chatterbox.py", "MIT", 4, 12, tested=True, similarity_pt=0.730),
-    Model("qwen", "Qwen3-TTS 0.6B", "motor_qwen.py", "Apache-2.0", 4, 12, tested=True, similarity_pt=0.774),
+    Model("chatterbox", "Chatterbox V3", "motor_chatterbox.py", "MIT", 4, 12, tested=True, similarity_pt=0.730, download_gb=14),
+    Model("qwen", "Qwen3-TTS 0.6B", "motor_qwen.py", "Apache-2.0", 4, 12, tested=True, similarity_pt=0.774, download_gb=9),
     Model("omnivoice", "OmniVoice", "motor_omnivoice.py", "CC-BY-NC", 5, 12, commercial=False, tested=True,
-          similarity_pt=0.713),
-    Model("moss-nano", "MOSS-TTS-Nano", "motor_moss_nano.py", "Apache-2.0", 2, 6, cpu_note="no processador", tested=True),
-    Model("voxcpm2", "VoxCPM2", "motor_voxcpm.py", "Apache-2.0", 8, 24, similarity_pt=0.705),
+          similarity_pt=0.713, download_gb=11),
+    Model("moss-nano", "MOSS-TTS-Nano", "motor_moss_nano.py", "Apache-2.0", 2, 6, cpu_note="no processador", tested=True, download_gb=6),
+    Model("voxcpm2", "VoxCPM2", "motor_voxcpm.py", "Apache-2.0", 8, 24, similarity_pt=0.705, download_gb=14),
     Model("moss-v15", "MOSS-TTS v1.5", None, "Apache-2.0", 8, 32),
 ]
 
