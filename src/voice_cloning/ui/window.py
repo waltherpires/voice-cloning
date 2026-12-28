@@ -12,6 +12,7 @@ from ..history import delete, keep_sample, recent, remember
 from ..models import MODELS, assess
 from ..recorder import MicRecorder, system_recorder
 from ..voices import VoiceStore
+from .brand import apply_brand
 from .compose import MAX_CHARS, NO_MODEL, Compose
 from .home import HomePage
 from .jobs import Job
@@ -342,6 +343,7 @@ class Window(QWidget):
 
 def main() -> None:
     app = QApplication(sys.argv)
+    apply_brand(app)
     app.setStyle("Fusion")  # mesma base nos três sistemas
     apply_theme(app, QSettings("voice-cloning", "app").value("theme", "dark"))
     window = Window()
