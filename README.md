@@ -116,6 +116,15 @@ Vozes, áudios e modelos só somem se você apagar as pastas deles.
 | VoxCPM2 | Apache-2.0 | sim | 8 GB de vídeo ou 24 GB de RAM |
 | MOSS-TTS v1.5 | Apache-2.0 | sim | ainda não integrado |
 
+Na tela **Modelos**, **Ordenar por** muda a ordem dos cartões:
+
+- **Mais leve primeiro:** pela memória mínima que cada um pede.
+- **Melhor qualidade primeiro:** por quanto a voz gerada se parece com a original em português, segundo
+  [um teste independente](https://terryl.in/pt/blog/open-source-tts-voice-cloning) de dezembro de 2026:
+  Qwen3-TTS 0,774 · Chatterbox 0,730 · OmniVoice 0,713 · VoxCPM2 0,705. São só 3 frases por modelo e o teste não
+  informa a versão usada, então trate diferenças pequenas como empate e ouça com a sua voz. Os MOSS não têm
+  medição em português e ficam no fim.
+
 O app desativa os que a máquina não roda. O ffmpeg, usado para salvar em outros formatos, vem junto
 (pacote `imageio-ffmpeg`); o executável dele é licenciado sob GPL.
 
