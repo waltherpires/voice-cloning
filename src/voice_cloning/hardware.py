@@ -40,7 +40,8 @@ def detect() -> Machine:
         return Machine(ram)
     try:
         output = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
-                                capture_output=True, text=True, timeout=15, check=True).stdout
+                                capture_output=True, text=True, timeout=15, check=True,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
     except (OSError, subprocess.SubprocessError):
         return Machine(ram)
     card = parse_nvidia(output)

@@ -10,6 +10,7 @@ from ..core import load_engine, speak
 from ..hardware import detect
 from ..history import delete, keep_sample, recent, remember
 from ..models import MODELS, assess
+from ..paths import data_dir
 from ..recorder import MicRecorder, system_recorder
 from ..voices import VoiceStore
 from .compose import MAX_CHARS, NO_MODEL, Compose
@@ -23,7 +24,7 @@ from .voice_dialog import ask_voice
 from .voices_page import VoicesPage
 from .widgets import ActionCard, avatar, clear, label, page
 
-OUTPUT_DIR = Path.home() / "voice-cloning"
+OUTPUT_DIR = data_dir()
 
 
 class Window(QWidget):
