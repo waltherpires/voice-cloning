@@ -8,6 +8,7 @@ import soundfile
 from .engine import Engine, check_request
 from .hardware import detect
 from .models import MODELS, forced_device
+from .paths import data_dir
 from .worker import WorkerEngine, command_for
 
 _current: tuple[str, WorkerEngine] | None = None
@@ -20,7 +21,7 @@ def load_engine(model_id: str) -> Engine:
         return _current[1]
     close_engine()
     model = next(m for m in MODELS if m.id == model_id)
-    log = Path.home() / "voice-cloning" / "logs" / f"{model_id}.log"
+    log = data_dir() / "logs" / f"{model_id}.log"
     _current = (model_id, WorkerEngine(command_for(model.script), log, forced_device(model, detect())))
     return _current[1]
 

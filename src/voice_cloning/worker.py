@@ -25,7 +25,8 @@ class WorkerEngine:
             with open(self.log, "w", encoding="utf-8") as log:
                 self._process = subprocess.Popen(
                     self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log,
-                    text=True, encoding="utf-8", env={**os.environ, **self.env})
+                    text=True, encoding="utf-8", env={**os.environ, **self.env},
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder) / "fala.wav"
             request = {"text": text, "language": language, "reference": str(Path(reference).resolve()),

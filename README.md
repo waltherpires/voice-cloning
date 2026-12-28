@@ -1,10 +1,109 @@
-# voice-cloning
+# voice-cloning (Clonar voz)
 
 Clona uma voz a partir de uma gravação curta e fala um texto em português ou inglês.
-Roda local, com modelos abertos que você escolhe no app.
+Roda no seu computador, com modelos abertos que você escolhe no app.
+Use só a sua voz ou a de quem autorizou.
 
-Precisa de [uv](https://docs.astral.sh/uv/). Cada modelo tem o seu próprio ambiente (`src/voice_cloning/motores/`),
-baixado no primeiro uso (alguns GB cada).
+- [O que precisa](#o-que-precisa)
+- [Instalar](#instalar)
+- [Usar](#usar)
+- [Onde ficam os arquivos](#onde-ficam-os-arquivos)
+- [Atualizar e desinstalar](#atualizar-e-desinstalar)
+- [Modelos](#modelos)
+- [Problemas comuns](#problemas-comuns)
+
+> Testado só no **Linux**. Windows e macOS têm instalador, mas ainda não foram testados.
+
+## O que precisa
+
+| Item | Para quê | O instalador instala? |
+|---|---|---|
+| [uv](https://docs.astral.sh/uv/) | instala o Python e os pacotes | sim, depois de perguntar |
+| [git](https://git-scm.com/downloads) | baixar os modelos Chatterbox e MOSS-TTS-Nano | não |
+| GPU NVIDIA com o driver | gerar rápido | não (opcional; sem ela roda no processador, se houver RAM) |
+| `libxcb-cursor0`, `libpulse0` (só Linux) | abrir a janela e capturar o som do computador | não |
+| Espaço em disco | cada modelo ocupa alguns GB; todos, dezenas | |
+| Internet | instalar e baixar cada modelo na primeira vez | |
+
+No Linux (Ubuntu/Debian):
+
+    sudo apt install git curl libxcb-cursor0 libpulse0
+
+No macOS só há suporte a chip M (14.2 ou mais novo).
+
+## Instalar
+
+1. Baixe o projeto: no GitHub, **Code > Download ZIP**, e descompacte (ou `git clone`).
+2. Rode o instalador que está na pasta:
+
+   | Sistema | Como |
+   |---|---|
+   | Linux | no terminal, dentro da pasta: `sh instalar.sh` |
+   | macOS | dois cliques em `instalar.command` (se o sistema bloquear: botão direito > Abrir) |
+   | Windows | dois cliques em `instalar.bat` (se o SmartScreen avisar: Mais informações > Executar assim mesmo) |
+
+3. Se o uv não estiver instalado, responda `s` para instalar.
+4. Responda às três perguntas (Enter aceita o padrão):
+   1. **Pasta do programa.** Precisa ser uma pasta nova ou vazia.
+   2. **Pasta das vozes e dos áudios.** Fica fora da pasta do programa.
+   3. **Pasta dos modelos.** São dezenas de GB: escolha outro disco se o principal estiver cheio.
+5. Leia os avisos do final: eles dizem o que ainda falta no seu sistema.
+6. Abra **Clonar voz** pelo menu de aplicativos (Linux), menu Iniciar (Windows) ou pasta `Applications` do seu usuário (macOS).
+
+Sem perguntas, ou já com as pastas escolhidas:
+
+    sh instalar.sh --sim
+    sh instalar.sh --programa ~/apps/clonar-voz --dados ~/Documentos/vozes --modelos /mnt/disco/modelos
+
+## Usar
+
+1. **Escolha a voz.** Na tela **Início**, escolha de onde vem a amostra:
+   - **Usar um arquivo** (wav, mp3 ou flac);
+   - **Gravar minha voz** pelo microfone e clicar em **Parar**;
+   - **Capturar do computador**: dê play no áudio e clique em **Parar**.
+
+   Use cerca de 10 segundos, uma pessoa só, sem ruído.
+2. Na tela **Criar**, escreva o **Texto** (até 500 caracteres).
+3. Escolha o idioma (**Português** ou **Inglês**) e o modelo.
+4. Clique em **Gerar fala**. Na primeira vez de cada modelo há um download de alguns GB, que demora.
+5. **Ouça** o resultado. Para guardar uma cópia, escolha o formato (WAV, MP3, M4A, FLAC, OGG ou Opus) e clique em **Salvar como…**.
+
+Para reaproveitar uma voz, clique em **Salvar voz…** e dê um nome (foto opcional). Ela aparece em **Início** e em
+**Vozes**, onde dá para usar, editar ou excluir. Em **Vozes** há busca por nome e 6 vozes por página.
+
+Em **Áudios gerados** (tela Início) você ouve, edita, gera de novo com outro modelo ou exclui cada fala.
+**Modelos** mostra o que o seu computador roda, e **Tema** troca entre claro e escuro.
+
+No macOS, o sistema pede permissão para o microfone e para gravar o áudio.
+
+### Linha de comando
+
+Dentro da pasta do programa (ou do projeto):
+
+    uv run falar --listar
+    uv run falar --amostra minha-voz.wav --idioma pt --texto "Olá, tudo bem?" --modelo chatterbox
+
+O áudio sai na pasta `saidas/`. Nesse modo, as pastas escolhidas na instalação não são usadas.
+
+## Onde ficam os arquivos
+
+| O quê | Padrão |
+|---|---|
+| Programa | Linux `~/.local/share/voice-cloning` · macOS `~/Library/Application Support/voice-cloning` · Windows `%LOCALAPPDATA%\voice-cloning` |
+| Vozes salvas | pasta `voice-cloning` do seu usuário, em `vozes/` |
+| Áudios gerados | a mesma pasta `voice-cloning` (`fala-*.wav`) |
+| Logs dos modelos | a mesma pasta, em `logs/` |
+| Modelos | pastas padrão do uv e do Hugging Face (`~/.cache` no Linux), ou a que você escolheu |
+
+A variável de ambiente `VOICE_CLONING_DIR` troca a pasta das vozes e áudios.
+
+## Atualizar e desinstalar
+
+**Atualizar:** baixe a versão nova e rode o instalador de novo, informando as **mesmas pastas**.
+Vozes, áudios e modelos continuam.
+
+**Desinstalar:** apague a pasta do programa e o atalho (o instalador mostra os dois caminhos no final).
+Vozes, áudios e modelos só somem se você apagar as pastas deles.
 
 ## Modelos
 
@@ -17,34 +116,20 @@ baixado no primeiro uso (alguns GB cada).
 | VoxCPM2 | Apache-2.0 | sim | 8 GB de vídeo ou 24 GB de RAM |
 | MOSS-TTS v1.5 | Apache-2.0 | sim | ainda não integrado |
 
-O app desativa os que a máquina não roda. No terminal: `uv run falar --listar`.
-Para incluir um modelo: um script em `motores/` com uma função `load` e uma linha em `models.py`.
+O app desativa os que a máquina não roda. O ffmpeg, usado para salvar em outros formatos, vem junto
+(pacote `imageio-ffmpeg`); o executável dele é licenciado sob GPL.
 
-## App
+## Problemas comuns
+
+- **A geração falha:** a mensagem indica o log do modelo, em `logs/` na pasta das vozes.
+- **A janela não abre no Linux:** instale `libxcb-cursor0`.
+- **"não encontrei o uv":** rode o instalador de novo.
+- **Não captura o som do computador:** no Linux precisa de PipeWire ou PulseAudio (`libpulse0`); no macOS, libere em
+  Ajustes > Privacidade e Segurança.
+
+## Para quem desenvolve
 
     uv run app
-
-A amostra pode vir de um arquivo, do microfone ou do **som do computador**: clique em "Capturar som do computador",
-dê play no áudio e clique em "Parar". No macOS (14.2 ou mais novo) o sistema pede permissão de gravação de áudio.
-
-A tela **Início** mostra as falas recentes, **Criar** gera a fala e **Modelos** lista o que este computador roda.
-Depois de escolher a amostra, escreva o texto e gere a fala. Ao salvar, escolha o formato: WAV, MP3, M4A, FLAC,
-OGG ou Opus. O ffmpeg é instalado junto (pacote `imageio-ffmpeg`); o executável dele é licenciado sob GPL. Os arquivos ficam na pasta `voice-cloning` do seu usuário.
-
-## Vozes e áudios
-
-- **Voz salva** é quem fala: nome, foto opcional e amostra, em `~/voice-cloning/vozes/`.
-- **Áudio gerado** é o que foi falado: `~/voice-cloning/fala-*.wav`, com o texto e uma cópia da amostra usada.
-
-## Linha de comando
-
-    uv run falar --amostra amostras/minha-voz.wav --idioma pt --texto "Olá, tudo bem?" --modelo chatterbox
-
-O áudio sai na pasta `saidas/`. Amostra: cerca de 10 segundos, uma pessoa só, sem ruído, em wav, mp3 ou flac.
-Use só a sua voz ou a de quem autorizou.
-
-No macOS só há suporte a chip M (14.2 ou mais novo). Windows e macOS ainda não foram testados.
-
-## Testes
-
     uv run pytest
+
+Para incluir um modelo: um script em `src/voice_cloning/motores/` com uma função `load` e uma linha em `models.py`.
